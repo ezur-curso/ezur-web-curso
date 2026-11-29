@@ -27,6 +27,8 @@ spec:
               value: "https://ezur-demo.chilecentral.cloudapp.azure.com"
             - name: SERVER_SERVLET_SESSION_COOKIE_SECURE
               value: "true"
+            - name: SESSION_COOKIE_SECURE
+              value: "true"
             - name: DB_URL
               value: "jdbc:postgresql://ezur-db-demo.postgres.database.azure.com:5432/ezur_db?sslmode=require"
             - name: DB_USERNAME
