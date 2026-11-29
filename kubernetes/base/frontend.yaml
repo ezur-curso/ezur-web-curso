@@ -13,8 +13,6 @@ spec:
       labels:
         app: ezur-frontend
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: k8s-worker2
       imagePullSecrets:
         - name: ghcr-secret
       containers:
@@ -28,12 +26,6 @@ spec:
           env:
             - name: API_URL
               value: "http://ezur-backend:8081"
-            - name: APP_BASE_URL
-              value: "http://192.168.237.130:30080"
-            # Solo para la prueba local por HTTP.
-            # En el despliegue HTTPS de Azure debe volver a true.
-            - name: SERVER_SERVLET_SESSION_COOKIE_SECURE
-              value: "false"
           resources:
             requests:
               cpu: 200m
@@ -64,12 +56,11 @@ metadata:
   name: ezur-frontend
   namespace: ezur
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: ezur-frontend
   ports:
     - name: http
       port: 8080
       targetPort: 8080
-      nodePort: 30080
       protocol: TCP

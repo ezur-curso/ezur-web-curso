@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ezur-ingress
+  namespace: ezur
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - ezur-demo.chilecentral.cloudapp.azure.com
+      secretName: ezur-tls
+  rules:
+    - host: ezur-demo.chilecentral.cloudapp.azure.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ezur-frontend
+                port:
+                  number: 8080

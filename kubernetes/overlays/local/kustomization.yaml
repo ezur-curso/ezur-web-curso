@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - ../../base
+  - postgres-pvc.yaml
+  - postgres.yaml
   - storageclass.yaml
 
 patches:
