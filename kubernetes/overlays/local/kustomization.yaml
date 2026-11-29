@@ -6,6 +6,7 @@ resources:
   - postgres-pvc.yaml
   - postgres.yaml
   - storageclass.yaml
+  - db-init-job.yaml
 
 patches:
   - path: backend-patch.yaml
@@ -13,3 +14,12 @@ patches:
   - path: postgres-patch.yaml
   - path: postgres-pvc-patch.yaml
   - path: frontend-service-patch.yaml
+
+configMapGenerator:
+  - name: ezur-db-init
+    namespace: ezur
+    files:
+      - 01_schema.sql=../../../database/init/01_schema.sql
+
+generatorOptions:
+  disableNameSuffixHash: true
