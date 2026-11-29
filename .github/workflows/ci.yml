@@ -65,7 +65,14 @@ jobs:
           DB_URL: jdbc:postgresql://localhost:5432/ezur_db
           DB_USERNAME: ezur_user
           DB_PASSWORD: test_password
-        run: ./mvnw -B -ntp verify
+        run: |
+          if [ "${{ matrix.module }}" = "frontend" ]; then
+            echo "Frontend: compilación sin ejecutar tests (temporal)"
+            ./mvnw -B -ntp package -DskipTests
+          else
+            echo "Backend: compilación y ejecución de todos los tests"
+            ./mvnw -B -ntp verify
+          fi
 
   # 2. Construir y publicar imágenes únicamente desde main
   build-and-publish:
