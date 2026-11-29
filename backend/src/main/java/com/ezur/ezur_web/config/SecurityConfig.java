@@ -41,7 +41,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/api/auth/login", "/api/auth/registro", "/api/auth/olvide",
                         "/api/auth/restablecer", "/api/auth/restablecer/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/publico/**").permitAll()
