@@ -21,6 +21,21 @@ jobs:
     name: Build and test - ${{ matrix.module }}
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ezur_db
+          POSTGRES_USER: ezur_user
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ezur_user -d ezur_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +61,10 @@ jobs:
 
       - name: Build and run tests
         working-directory: ${{ matrix.module }}
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/ezur_db
+          DB_USERNAME: ezur_user
+          DB_PASSWORD: test_password
         run: ./mvnw -B -ntp verify
 
   # 2. Construir y publicar imágenes únicamente desde main
