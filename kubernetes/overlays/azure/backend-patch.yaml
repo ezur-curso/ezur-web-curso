@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ezur-backend
+  namespace: ezur
+spec:
+  replicas: 2
+  template:
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: ezur-backend
+      containers:
+        - name: backend
+          env:
+            - name: DB_URL
+              value: "jdbc:postgresql://ezur-db-demo.postgres.database.azure.com:5432/ezur_db?sslmode=require"
+            - name: APP_BASE_URL
+              value: "https://ezur-demo.chilecentral.cloudapp.azure.com"

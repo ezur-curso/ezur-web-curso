@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ezur-frontend
+  namespace: ezur
+spec:
+  replicas: 1
+  template:
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: ezur-frontend
+      containers:
+        - name: frontend
+          env:
+            - name: APP_BASE_URL
+              value: "https://ezur-demo.chilecentral.cloudapp.azure.com"
+            - name: SERVER_SERVLET_SESSION_COOKIE_SECURE
+              value: "true"
+            - name: DB_URL
+              value: "jdbc:postgresql://ezur-db-demo.postgres.database.azure.com:5432/ezur_db?sslmode=require"
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: ezur-db-secret
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ezur-db-secret
+                  key: POSTGRES_PASSWORD
