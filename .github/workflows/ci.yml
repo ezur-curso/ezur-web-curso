@@ -155,6 +155,9 @@ jobs:
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
       - name: Deploy Frontend and Backend
         shell: bash
         env:
@@ -162,21 +165,22 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Iniciando despliegue de EZUER en Azure K3s"
+          echo "Iniciando despliegue de EZUR en Azure K3s"
           echo "Version: ${IMAGE_TAG}"
 
           FRONTEND_IMAGE="ghcr.io/${GITHUB_REPOSITORY}/frontend:${IMAGE_TAG}"
           BACKEND_IMAGE="ghcr.io/${GITHUB_REPOSITORY}/backend:${IMAGE_TAG}"
 
-          echo "Actualizando Frontend..."
-          kubectl set image deployment/ezur-frontend \
-            frontend="${FRONTEND_IMAGE}" \
-            -n ezur
+          cd kubernetes/overlays/azure
 
-          echo "Actualizando Backend..."
-          kubectl set image deployment/ezur-backend \
-            backend="${BACKEND_IMAGE}" \
-            -n ezur
+          kustomize edit set image \
+            ghcr.io/ezur-curso/ezur-web-curso/frontend=${FRONTEND_IMAGE} \
+            ghcr.io/ezur-curso/ezur-web-curso/backend=${BACKEND_IMAGE}
+
+          cd -
+
+          echo "Aplicando manifiestos de Kubernetes..."
+          kubectl apply -k kubernetes/overlays/azure
 
       - name: Verify Frontend rollout
         run: |
@@ -193,7 +197,6 @@ jobs:
           echo "Estado final de los deployments:"
           kubectl get deployments -n ezur
 
-          echo "Pods de EZUER:"
+          echo "Pods de EZUR:"
           kubectl get pods -n ezur
-
-          echo "Despliegue de EZUER completado correctamente."
+          kubectl get hpa -n ezur
