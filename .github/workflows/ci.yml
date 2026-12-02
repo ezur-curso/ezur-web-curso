@@ -109,7 +109,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}/frontend
           tags: |
-            type=sha,prefix=sha-
+            type=sha,prefix=sha-,format=long
             type=raw,value=latest
 
       - name: Build and push frontend
@@ -130,7 +130,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}/backend
           tags: |
-            type=sha,prefix=sha-
+            type=sha,prefix=sha-,format=long
             type=raw,value=latest
 
       - name: Build and push backend
@@ -143,3 +143,57 @@ jobs:
           labels: ${{ steps.meta-backend.outputs.labels }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
+
+  # 3. Despliegue automático en Azure K3s
+  deploy-azure:
+    name: Deploy to Azure K3s
+    runs-on: self-hosted
+    needs: build-and-publish
+
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+
+    steps:
+      - name: Deploy Frontend and Backend
+        shell: bash
+        env:
+          IMAGE_TAG: sha-${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          echo "Iniciando despliegue de EZUER en Azure K3s"
+          echo "Version: ${IMAGE_TAG}"
+
+          FRONTEND_IMAGE="ghcr.io/${GITHUB_REPOSITORY}/frontend:${IMAGE_TAG}"
+          BACKEND_IMAGE="ghcr.io/${GITHUB_REPOSITORY}/backend:${IMAGE_TAG}"
+
+          echo "Actualizando Frontend..."
+          kubectl set image deployment/ezur-frontend \
+            frontend="${FRONTEND_IMAGE}" \
+            -n ezur
+
+          echo "Actualizando Backend..."
+          kubectl set image deployment/ezur-backend \
+            backend="${BACKEND_IMAGE}" \
+            -n ezur
+
+      - name: Verify Frontend rollout
+        run: |
+          kubectl rollout status deployment/ezur-frontend \
+            -n ezur --timeout=180s
+
+      - name: Verify Backend rollout
+        run: |
+          kubectl rollout status deployment/ezur-backend \
+            -n ezur --timeout=180s
+
+      - name: Verify final deployment
+        run: |
+          echo "Estado final de los deployments:"
+          kubectl get deployments -n ezur
+
+          echo "Pods de EZUER:"
+          kubectl get pods -n ezur
+
+          echo "Despliegue de EZUER completado correctamente."
